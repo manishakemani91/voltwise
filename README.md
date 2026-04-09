@@ -1,94 +1,141 @@
-# Property Mapper Application
+# Voltwise
 
-This project is a full-stack application designed to help users track property data on a map, allowing them to easily locate specific properties. The application consists of a backend and frontend component, managed using Docker and Docker Compose.
+Voltwise is a full-stack application for managing electricity grid connection requests. Grid operators can review, approve, or reject incoming requests (residential, commercial, EV chargers, solar) visualised on an interactive map with status tracking and an audit timeline.
 
 ## Table of Contents
 
-- [Application Overview](#application-overview)
+- [Tech Stack](#tech-stack)
 - [Prerequisites](#prerequisites)
-- [Getting Started](#getting-started)
-- [Running Locally](#running-locally)
+- [Quick Start](#quick-start)
+- [Environment Variables](#environment-variables)
+- [Service URLs](#service-urls)
+- [Running Services Individually](#running-services-individually)
 - [Directory Structure](#directory-structure)
 - [Troubleshooting](#troubleshooting)
 
-## Application Overview
+## Tech Stack
 
-The Property Mapper Application allows users to track and visualize property data on a map, providing an intuitive interface for locating specific properties.
+| Layer            | Technology                               |
+| ---------------- | ---------------------------------------- |
+| Frontend         | React 18, TypeScript, Vite, Tailwind CSS |
+| Backend          | FastAPI, SQLAlchemy, Pydantic, JWT auth  |
+| Database         | PostgreSQL 16 + PostGIS 3.4              |
+| Migrations       | Alembic                                  |
+| Observability    | Grafana, Loki, Promtail                  |
+| Containerisation | Docker, Docker Compose                   |
 
 ## Prerequisites
 
-Ensure that you have the following installed on your system:
+- [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
 
-- [Docker](https://docs.docker.com/get-docker/)
-- [Docker Compose](https://docs.docker.com/compose/install/)
+## Quick Start
 
-## Getting Started
-
-1. **Clone the Repository**
-
-   Clone the repository to your local machine:
+1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/manishakemani91/fullstack-challenge.git
-   cd property-mapper-mvp
+   git clone <repo-url>
+   cd voltwise
+   ```
 
-2. **Run the start.sh Script**
+2. **Create environment files**
 
-    The start.sh script will build and start the Docker containers for the entire application. Make the script executable and run it:
-    ```bash
-    chmod +x start.sh
-    ./start.sh
+   ```bash
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
+   ```
 
-    This script will:
+   Fill in the values in `backend/.env` (see [Environment Variables](#environment-variables)).
 
-    Build Docker images for the backend and frontend.
-    Start the Docker containers for both services.
+3. **Start all services**
 
-3. **Access the Application**
+   ```bash
+   chmod +x start.sh
+   ./start.sh
+   ```
 
-    Frontend: Open your web browser and navigate to http://localhost:8080.
-    Backend: The backend service will be accessible at http://localhost:8000.
+   The script builds images and runs `docker-compose up -d`. The seed container runs automatically after the backend is healthy and populates the database with sample data.
 
-## Running Locally
+## Environment Variables
 
-    For development purposes, you can run the backend and frontend services separately. Follow the instructions in their respective README.md files for local setup.
+Copy `backend/.env.example` to `backend/.env` and set the following:
 
-   **Backend**
-    - 
-    Navigate to the backend directory.
-    Refer to the [README](https://github.com/manishakemani91/fullstack-challenge/blob/master/property-mapper-mvp/backend/README.md) file in the backend directory for setup and running instructions.
+```env
+# PostgreSQL
+POSTGRES_USER=voltwise
+POSTGRES_PASSWORD=<strong-password>
+POSTGRES_DB=voltwise
 
-   **Frontend**
-    -
-    Navigate to the frontend directory.
-    Refer to the [README](https://github.com/manishakemani91/fullstack-challenge/blob/master/property-mapper-mvp/frontend/README.md) file in the frontend directory for setup and running instructions.
+# PgAdmin
+PGADMIN_EMAIL=admin@example.com
+PGADMIN_PASSWORD=<strong-password>
+
+# Backend
+DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+SECRET_KEY=<run: python -c "import secrets; print(secrets.token_hex(32))">
+ALLOWED_ORIGINS=http://localhost:8080
+```
+
+Copy `frontend/.env.example` to `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+## Service URLs
+
+| Service      | URL                        |
+| ------------ | -------------------------- |
+| Frontend     | http://localhost:8080      |
+| Backend API  | http://localhost:8000      |
+| Swagger docs | http://localhost:8000/docs |
+| PgAdmin      | http://localhost:5050      |
+| Grafana      | http://localhost:3000      |
+| Loki         | http://localhost:3100      |
+
+## Running Services Individually
+
+For local development without Docker, see the README in each sub-directory:
+
+- [`backend/README.md`](backend/README.md)
+- [`frontend/README.md`](frontend/README.md)
 
 ## Directory Structure
 
-    property-mapper-app/
-    ├── backend/
-    │   ├── Dockerfile
-    │   ├── README.md
-    │   ├── app/
-    │   └── ...
-    ├── frontend/
-    │   ├── Dockerfile
-    │   ├── README.md
-    │   ├── src/
-    │   └── ...
-    ├── start.sh
-    ├── docker-compose.yml
-    └── README.md
-
-    backend/: Contains the backend code and Dockerfile.
-    frontend/: Contains the frontend code and Dockerfile.
-    start.sh: A script to bring up the Docker containers for the application.
-    docker-compose.yml: Docker Compose configuration file for defining and running the multi-container Docker applications.
+```
+voltwise/
+├── backend/            # FastAPI application
+│   ├── alembic/        # Database migrations
+│   ├── app/
+│   │   ├── core/       # Auth, DB session, logging, router
+│   │   └── voltwise_backend/  # Models, schemas, views, seed
+│   ├── .env.example
+│   └── Dockerfile
+├── frontend/           # React + Vite application
+│   ├── src/
+│   │   ├── api/        # API client functions
+│   │   ├── components/ # UI components
+│   │   ├── views/      # Page-level components
+│   │   └── contexts/   # Auth, Toast contexts
+│   ├── .env.example
+│   └── Dockerfile
+├── monitoring/         # Grafana, Loki, Promtail config
+├── docker-compose.yml
+├── start.sh
+└── README.md
+```
 
 ## Troubleshooting
 
-    Containers Not Starting: Ensure Docker and Docker Compose are properly installed and running on your system. Check for any errors in the start.sh script or Docker logs.
+**Containers not starting** — ensure Docker daemon is running. Check logs with:
 
-    Configuration Issues: Verify that your .env files or environment variables are correctly set up. Refer to the individual README.md files for configuration details.
+```bash
+docker-compose logs <service-name>
+```
 
+**Backend unhealthy** — verify `DATABASE_URL` in `backend/.env` matches your Postgres credentials and the `db` service is healthy:
 
+```bash
+docker-compose ps
+```
+
+**Seed fails** — the seed container retries on failure. If it keeps failing, check the backend logs for migration errors.

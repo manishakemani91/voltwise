@@ -1,44 +1,69 @@
-<h1 align="center"> 
-Property Mapper Frontend
-</h1>
+# Voltwise — Frontend
 
-## Dependencies 
-- [nodejs ^14.18.0](https://nodejs.org/)
+React + TypeScript frontend for the Voltwise grid connection request platform.
 
+## Tech Stack
 
+- **React 18** with TypeScript
+- **Vite** — build tool and dev server
+- **Tailwind CSS** — utility-first styling
+- **Leaflet** — interactive map for visualising connection requests
+- **Vitest** — unit tests
 
-## Install
+## Prerequisites
 
-```
+- [Node.js 18+](https://nodejs.org/)
+
+## Setup
+
+```bash
+cd frontend
 npm install
 ```
-## Create .env file for environment variables 
-create **.env** file in root folder .env
-```
-VITE_API_URL= url
+
+Create a `.env` file:
+
+```bash
+cp .env.example .env
 ```
 
-## Run / Develop
-
+```env
+VITE_API_URL=http://localhost:8000
 ```
+
+## Development
+
+```bash
 npm run dev
 ```
 
-## Build
+App available at `http://localhost:8080`.
+
+## Other Commands
+
+| Command           | Description                          |
+| ----------------- | ------------------------------------ |
+| `npm run build`   | Production build (output in `dist/`) |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint`    | Run ESLint                           |
+| `npm run test`    | Run Vitest unit tests                |
+
+## Project Structure
 
 ```
-npm run build
-```
-
-## Preview
-
-```
-npm run preview
-```
-
-## Lint
-
-```
-npm run lint
-
+frontend/src/
+├── api/           # API client functions (auth, requests, grid areas)
+├── assets/        # Global CSS
+├── components/    # Reusable UI components
+│   ├── Layout/
+│   ├── Map/
+│   ├── RequestDrawer/
+│   ├── RequestTable/
+│   └── Toast/
+├── contexts/      # AuthContext, ToastContext
+├── hooks/         # Custom React hooks
+├── types/         # Shared TypeScript types
+├── views/         # Page components (Dashboard, AdminDashboard, LoginPage)
+├── App.tsx
+└── main.tsx
 ```

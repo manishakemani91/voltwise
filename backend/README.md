@@ -1,40 +1,93 @@
-<h1 align="center"> 
-Property Mapper Backend
-</h1>
+# Voltwise — Backend
 
----
+FastAPI backend for the Voltwise grid connection request platform.
 
-# ⚒️ Techologies Used
+## Tech Stack
 
-- Alembic: For Database Migrations.
-- SQLAlchemy: For ORM.
-- Pydantic: For Typing or Serialization.
-- Pytests: For TDD or Unit Testing.
-- Docker & docker-compose : For Virtualization.
-- postgresSQL: Database.
-- PgAdmin: To interact with the Postgres database sessions.
+- **FastAPI** — REST API framework
+- **SQLAlchemy** — ORM
+- **Pydantic** — request/response serialisation and validation
+- **Alembic** — database migrations
+- **PostgreSQL 16 + PostGIS 3.4** — relational database with geospatial support
+- **JWT** — stateless authentication
+- **Loguru** — structured logging (shipped to Loki via Promtail)
+- **pytest** — unit and integration tests
+- **Docker / Docker Compose** — containerisation
 
-# 🚀 Up and run in 5 mins 🕙
-Make sure you have docker and docker-compose installed [docker installation guide](https://docs.docker.com/compose/install/)
-## Step 1
-create **.env** file in root folder .env
+## Running with Docker Compose
+
+From the repository root, follow the [root README](../README.md) quick-start guide. The backend container runs migrations automatically on start-up.
+
+## Local Development (without Docker)
+
+### Prerequisites
+
+- Python 3.11+
+- PostgreSQL 16 with PostGIS extension
+
+### Setup
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
-DATABASE_URL=postgresql+psycopg://username:password@db:5432/db
-DB_USER=
-DB_PASSWORD=
-DB_NAME= 
-PGADMIN_EMAIL=
-PGADMIN_PASSWORD=
+
+Create `backend/.env` from the example:
+
+```bash
+cp .env.example .env
+# Edit .env with your local Postgres credentials
 ```
 
-## Step 2
-Create docker-compose.yml with containers defined(take reference of docker-compose on root level of directory) and run containers using command
+### Run migrations
+
+```bash
+alembic upgrade head
 ```
-docker-compose up
+
+### Seed the database
+
+```bash
+python -m app.voltwise_backend.seed
 ```
 
-# 🎉 Your Production Ready FastAPI CRUD backend app is up and running on `localhost:8000`
+### Start the development server
 
-- Swagger docs on `localhost:8000/docs`
-- PgAdmin on `localhost:5050`
+```bash
+uvicorn app.main:app --reload --port 8000
+```
 
+API available at `http://localhost:8000`  
+Swagger docs at `http://localhost:8000/docs`
+
+## Running Tests
+
+```bash
+pytest
+```
+
+## Project Structure
+
+```
+backend/
+├── alembic/               # Migration scripts
+│   └── versions/
+├── app/
+│   ├── core/
+│   │   ├── auth.py        # JWT utilities, password hashing
+│   │   ├── db/            # SQLAlchemy session management
+│   │   ├── logger.py      # Loguru setup
+│   │   └── main_router.py # Root API router
+│   ├── voltwise_backend/
+│   │   ├── models.py      # SQLAlchemy models
+│   │   ├── schema.py      # Pydantic schemas
+│   │   ├── views.py       # Connection request endpoints
+│   │   ├── auth_views.py  # Authentication endpoints
+│   │   └── seed.py        # Database seeder
+│   └── main.py            # FastAPI app entry point
+├── .env.example
+├── requirements.txt
+└── Dockerfile
+```
