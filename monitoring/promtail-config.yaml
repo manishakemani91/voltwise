@@ -1,0 +1,57 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: voltwise-docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+    relabel_configs:
+      # Strip leading slash from container name  (/voltwise-backend → voltwise-backend)
+      - source_labels: [__meta_docker_container_name]
+        regex: /(.*)
+        target_label: container
+      # Expose the compose service name as a label
+      - source_labels:
+          [__meta_docker_container_label_com_docker_compose_service]
+        target_label: service
+      # Expose the compose project name as a label
+      - source_labels:
+          [__meta_docker_container_label_com_docker_compose_project]
+        target_label: project
+      # Only collect logs from containers that belong to this compose project
+      - action: keep
+        source_labels: [project]
+        regex: voltwise
+
+    pipeline_stages:
+      # For the Python backend: parse flat JSON emitted by our custom json_sink
+      - match:
+          selector: '{container="voltwise-backend"}'
+          stages:
+            - json:
+                expressions:
+                  log_level: level
+                  log_module: module
+                  log_function: function
+            - labels:
+                log_level:
+                log_module:
+      # For the seed container: same JSON format
+      - match:
+          selector: '{container="voltwise_seed"}'
+          stages:
+            - json:
+                expressions:
+                  log_level: level
+                  log_module: module
+            - labels:
+                log_level:
+                log_module:
